@@ -325,7 +325,7 @@ dialog::backdrop { background: #191b2e77; }
 #peer-manager-copy { flex-shrink: 0; }
 #peer-shared-status { padding: 0; }
 
-.peer-settings .check-label .switch, .group-access-members input.switch, .group-row-actions input.switch {
+.peer-settings .check-label .switch, .group-access-members input.switch, .group-row-actions input.switch, .preference-row input.switch {
   appearance: none;
   flex: none;
   display: inline-grid;
@@ -348,7 +348,7 @@ dialog::backdrop { background: #191b2e77; }
   background: white;
   transition: transform .14s ease;
 }
-.peer-settings .check-label .switch:checked, .group-access-members input.switch:checked, .group-row-actions input.switch:checked {
+.peer-settings .check-label .switch:checked, .group-access-members input.switch:checked, .group-row-actions input.switch:checked, .preference-row input.switch:checked {
   background: var(--purple);
   border-color: var(--purple);
 }
@@ -487,8 +487,12 @@ dialog::backdrop { background: #191b2e77; }
 #peer-reverse-method .reverse-grid:has(> [hidden]) { grid-template-columns: minmax(0, 760px); }
 
 .update-banner { margin: 0 0 16px; flex-wrap: wrap; }
-.update-settings { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.update-settings label { display: inline-flex; align-items: center; gap: 8px; }
-.update-settings input { accent-color: var(--purple); }
-.update-settings p { flex-basis: 100%; margin: 0; }
-.update-settings p:empty { display: none; }
+.app-preferences { margin-bottom: 16px; }
+.app-preferences-heading { display: flex; align-items: center; gap: 11px; padding: 14px 18px; }
+.app-preferences-heading p { margin-top: 3px; font-size: 12px; color: var(--muted); }
+.preference-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 18px; border-top: 1px solid var(--border); }
+.preference-row > div { min-width: 0; }
+.preference-row h3 { margin: 0 0 3px; font-size: 13px; font-weight: 680; }
+.preference-row p { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.preference-row .button { min-height: 32px; font-size: 12px; flex: none; }
+.preference-row .error { color: #a3364e; margin: 4px 0 0; }

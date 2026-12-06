@@ -1,7 +1,6 @@
 "use strict";
 
 const paths = {
-  tray: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 15h8"/>',
   guide: '<path d="M12 5c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V4c-3-1-7-1-9 1Zm0 0v14"/>',
   friend: '<circle cx="10" cy="8" r="3.5"/><path d="M3 20v-2a6 6 0 0 1 11-3m4-4v7m-3.5-3.5h7"/>',
   brand: '<path d="M8 16.5 16.5 8M9 8h7.5v7.5M7 4.5h11A1.5 1.5 0 0 1 19.5 6v11a1.5 1.5 0 0 1-1.5 1.5h-2M4.5 17V7"/>',
@@ -47,7 +46,7 @@ const pageInfo = {
   friends: ["Friends", "Reconnect, share files and invite people to your groups."],
   connections: ["Connections", "Monitor current downloads and end individual connections."],
   activity: ["Activity", "Review what happened during this sharing session."],
-  settings: ["Settings", "Configure where recipients connect to this device."]
+  settings: ["Settings", "Manage app behavior and download connections."]
 };
 let state = { shares: [], connections: [], events: [], active: 0, served: 0 };
 let page = "shares";
@@ -393,7 +392,7 @@ function navigate() {
   }
   $("group-page-actions").hidden = page !== "groups";
   $("friends-actions").hidden = page !== "friends";
-  $("new-share").hidden = page === "groups" || page === "friends";
+  $("new-share").hidden = ["groups", "friends", "settings"].includes(page);
   $("welcome").hidden = page !== "shares" || !showWelcome;
   const [name, description] = pageInfo[page];
   $("page-title").textContent = name;
@@ -807,12 +806,31 @@ $("update-link").addEventListener("click", (event) => {
 $("update-dismiss").addEventListener("click", () => { $("update-banner").hidden = true; });
 $("check-update").addEventListener("click", () => { void checkForUpdate(true); });
 if (autoUpdates.checked) void checkForUpdate(false);
-function enableTrayControl() {
-  const minimize = window.go?.main?.Desktop?.MinimizeToTray;
-  if (!minimize) return;
-  const button = $("minimize-tray");
-  button.hidden = false;
-  button.onclick = () => minimize().catch((error) => showToast(error.message));
+async function setupTrayPreference() {
+  const desktop = window.go?.main?.Desktop;
+  const toggle = $("close-to-tray");
+  if (!desktop?.CloseToTrayEnabled || !desktop.SetCloseToTray || !$("tray-setting").hidden) return;
+  $("tray-setting").hidden = false;
+  try {
+    toggle.checked = await desktop.CloseToTrayEnabled();
+    toggle.disabled = false;
+  } catch {
+    $("tray-error").textContent = "Couldn’t load the tray setting.";
+    return;
+  }
+  toggle.addEventListener("change", async () => {
+    const enabled = toggle.checked;
+    toggle.disabled = true;
+    $("tray-error").textContent = "";
+    try {
+      await desktop.SetCloseToTray(enabled);
+    } catch {
+      toggle.checked = !enabled;
+      $("tray-error").textContent = "Couldn’t save the tray setting.";
+    } finally {
+      toggle.disabled = false;
+    }
+  });
 }
-window.addEventListener("load", enableTrayControl);
-enableTrayControl();
+window.addEventListener("load", setupTrayPreference);
+void setupTrayPreference();

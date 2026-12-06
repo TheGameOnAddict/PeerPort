@@ -34,7 +34,7 @@
     <div class="workspace">
       <header class="topbar">
         <div class="breadcrumb"><span>Workspace</span><span data-icon="chevronRight"></span><strong id="crumb">Shares</strong></div>
-        <div class="top-actions"><button type="button" class="icon-button" id="minimize-tray" title="Minimize to tray" aria-label="Minimize to tray" hidden><span data-icon="tray"></span></button><button type="button" class="button guide-shortcut" id="quick-guide"><span data-icon="guide"></span> Quick guide</button>
+        <div class="top-actions"><button type="button" class="button guide-shortcut" id="quick-guide"><span data-icon="guide"></span> Quick guide</button>
         <a class="mode" href="#settings"><span data-icon="connections"></span><span id="active-mode">Local network</span></a></div>
       </header>
       <main>
@@ -350,12 +350,19 @@
           </div>
         </section>
         <section id="settings-panel" class="page-panel" hidden>
-          <section class="panel">
-            <div class="panel-heading"><div><h2>App updates</h2><p>The update check contacts GitHub when PeerPort opens.</p></div></div>
-            <div class="settings-form update-settings">
-              <label><input class="switch" type="checkbox" role="switch" id="auto-updates" checked> Check for updates on startup</label>
-              <button class="button secondary" id="check-update">Check now</button>
-              <p class="field-help" id="update-status" role="status"></p>
+          <section class="panel app-preferences" aria-labelledby="app-preferences-title">
+            <div class="app-preferences-heading"><span class="metric-icon violet" data-icon="settings"></span><div><h2 id="app-preferences-title">Application</h2><p>PeerPort __PP_VERSION__</p></div></div>
+            <div class="preference-row">
+              <div><h3 id="updates-label">Automatic update checks</h3><p id="updates-help">Check GitHub when PeerPort opens.</p></div>
+              <input class="switch" type="checkbox" role="switch" id="auto-updates" aria-labelledby="updates-label" aria-describedby="updates-help" checked>
+            </div>
+            <div class="preference-row">
+              <div><h3>Check for updates</h3><p id="update-status" role="status">Check GitHub for the latest release.</p></div>
+              <button class="button secondary" id="check-update" type="button">Check now</button>
+            </div>
+            <div class="preference-row" id="tray-setting" hidden>
+              <div><h3 id="close-to-tray-label">Close to tray</h3><p id="close-to-tray-help">Keep downloads running when you click ×. Hold Shift while clicking × to quit.</p><p id="tray-error" class="error" role="alert"></p></div>
+              <input class="switch" type="checkbox" role="switch" id="close-to-tray" aria-labelledby="close-to-tray-label" aria-describedby="close-to-tray-help" disabled>
             </div>
           </section>
           <div class="panel address-summary">

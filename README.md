@@ -1,4 +1,4 @@
-# PeerPort 1.3.1
+# PeerPort 1.3.2
 
 PeerPort runs on the sender’s computer and serves selected files over direct HTTP or HTTPS. The recipient can use a browser, IDM’s **Add URL** dialog, or another download manager. A direct link supports parallel byte-range requests and resume while the link and original file remain available.
 
@@ -7,13 +7,13 @@ PeerPort runs on the sender’s computer and serves selected files over direct H
 ## Start sharing
 
 1. On 64-bit Windows, double-click **PeerPort.exe**. It opens a dedicated window using Microsoft Edge WebView2. Python and the Tor group component are bundled. To run from source on Windows, macOS, or Linux, install Python 3.10 or newer and run `python3 peerport.py` or `py -3 peerport.py` to open the browser dashboard. Source users who choose Tor groups need a tor executable on PATH.
-2. Select **Share a file** to choose one or more files in the Windows picker, or drop files from File Explorer onto **Shares**. Copy a link and keep the app running during the transfer. Use **Minimize to tray** next to Quick guide to keep serving downloads with the window hidden. Choose **Open PeerPort** or **Quit PeerPort** from the tray icon. Closing the window normally stops sharing.
+2. Select **Share a file** to choose one or more files in the Windows picker, or drop files from File Explorer onto **Shares**. Copy a link and keep the app running during the transfer. Enable **Close to tray** under **Settings → Application** to keep serving downloads when you click ×. Hold Shift while clicking × to quit, or use **Quit PeerPort** from the tray icon.
 
 The source dashboard opens at `http://127.0.0.1:3000`. Download requests use TCP port **8765** by default. The app reads the original file directly from disk and has no configured file-size limit. PeerPort saves the selected download address, file links, and each share’s enabled state on this device. Editing or replacing a shared file requires a new link.
 
 The **Quick guide** walks through sharing on the same network, sharing with a friend online, or sending an ordinary internet link. Shares shows who can use the selected address before you copy it. An internet address still needs a successful test from another network.
 
-PeerPort checks GitHub for a newer release at startup and offers a link to the release page when an update is available. Manage automatic checks or run one manually under **Settings → App updates**.
+PeerPort checks GitHub for a newer release at startup and offers a link to the release page when an update is available. Manage automatic checks or run one manually under **Settings → Application**.
 
 ## Connections
 

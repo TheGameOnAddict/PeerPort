@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	goruntime "runtime"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"syscall"
 	"time"
@@ -30,21 +31,56 @@ import (
 )
 
 var version string
+var getAsyncKeyState = syscall.NewLazyDLL("user32.dll").NewProc("GetAsyncKeyState")
 
 //go:embed PeerPort.ico
 var trayIcon []byte
 
 type Desktop struct {
-	ctx       context.Context
-	trayReady atomic.Bool
+	ctx            context.Context
+	trayReady      atomic.Bool
+	quitting       atomic.Bool
+	closeToTray    atomic.Bool
+	trayPreference string
+	preferenceLock sync.Mutex
 }
 
-func (desktop *Desktop) MinimizeToTray() error {
-	if !desktop.trayReady.Load() {
-		return errors.New("The system tray is unavailable. The window is still open.")
+func (desktop *Desktop) CloseToTrayEnabled() bool {
+	return desktop.closeToTray.Load()
+}
+
+func (desktop *Desktop) SetCloseToTray(enabled bool) error {
+	desktop.preferenceLock.Lock()
+	defer desktop.preferenceLock.Unlock()
+	if enabled {
+		if err := os.MkdirAll(filepath.Dir(desktop.trayPreference), 0700); err != nil {
+			return err
+		}
+		file, err := os.OpenFile(desktop.trayPreference, os.O_CREATE|os.O_WRONLY, 0600)
+		if err != nil {
+			return err
+		}
+		if err := file.Close(); err != nil {
+			return err
+		}
+	} else if err := os.Remove(desktop.trayPreference); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
 	}
-	runtime.WindowHide(desktop.ctx)
+	desktop.closeToTray.Store(enabled)
 	return nil
+}
+
+func (desktop *Desktop) beforeClose(ctx context.Context) bool {
+	if desktop.quitting.Load() || !desktop.closeToTray.Load() || !desktop.trayReady.Load() {
+		return false
+	}
+	const vkShift = 0x10
+	state, _, _ := getAsyncKeyState.Call(vkShift)
+	if state&0x8000 != 0 {
+		return false
+	}
+	runtime.WindowHide(ctx)
+	return true
 }
 
 func (desktop *Desktop) startTray(stop <-chan struct{}) {
@@ -63,6 +99,7 @@ func (desktop *Desktop) startTray(stop <-chan struct{}) {
 				runtime.WindowUnminimise(desktop.ctx)
 				runtime.WindowShow(desktop.ctx)
 			case <-quit.ClickedCh:
+				desktop.quitting.Store(true)
 				runtime.Quit(desktop.ctx)
 			case <-stop:
 				systray.Quit()
@@ -144,7 +181,9 @@ func startDesktop(runtimeDir, folder string) error {
 	if err != nil {
 		return err
 	}
-	desktop := &Desktop{}
+	desktop := &Desktop{trayPreference: filepath.Join(cache, "PeerPort", "close-to-tray")}
+	info, err := os.Stat(desktop.trayPreference)
+	desktop.closeToTray.Store(err == nil && info.Mode().IsRegular())
 	stopTray := make(chan struct{})
 	defer close(stopTray)
 	return wails.Run(&options.App{
@@ -154,6 +193,7 @@ func startDesktop(runtimeDir, folder string) error {
 		DragAndDrop:      &options.DragAndDrop{EnableFileDrop: true},
 		Windows:          &windows.Options{WebviewUserDataPath: filepath.Join(cache, "PeerPort", "WebView2")},
 		Bind:             []interface{}{desktop},
+		OnBeforeClose:    desktop.beforeClose,
 		OnStartup: func(ctx context.Context) {
 			desktop.ctx = ctx
 			go desktop.startTray(stopTray)
