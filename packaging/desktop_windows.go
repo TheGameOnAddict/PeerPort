@@ -39,6 +39,7 @@ var trayIcon []byte
 type Desktop struct {
 	ctx            context.Context
 	trayReady      atomic.Bool
+	updating       atomic.Bool
 	quitting       atomic.Bool
 	closeToTray    atomic.Bool
 	trayPreference string

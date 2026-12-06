@@ -777,6 +777,17 @@ autoUpdates.checked = localStorage.getItem("peerport.autoUpdates") !== "off";
 autoUpdates.addEventListener("change", () => {
   localStorage.setItem("peerport.autoUpdates", autoUpdates.checked ? "on" : "off");
 });
+let availableUpdate = null;
+function renderUpdateOffer() {
+  if (!availableUpdate) return;
+  const native = Boolean(window.go?.main?.Desktop?.InstallUpdate);
+  $("install-update").hidden = !native;
+  $("settings-install-update").hidden = !native;
+  $("update-banner-detail").textContent = native
+    ? "Install the update from PeerPort." : "Download the Windows build from GitHub.";
+}
+window.addEventListener("load", renderUpdateOffer);
+
 async function checkForUpdate(manual) {
   const button = $("check-update");
   if (button.disabled) return;
@@ -785,7 +796,11 @@ async function checkForUpdate(manual) {
   if (manual) status.textContent = "Checking GitHub…";
   try {
     const { version, update } = await api("check-update", {});
+    availableUpdate = update;
+    $("update-banner").hidden = !update;
+    $("settings-install-update").hidden = !update;
     if (update) {
+      renderUpdateOffer();
       $("update-title").textContent = `PeerPort ${update.version} is available`;
       $("update-link").href = update.url;
       $("update-banner").hidden = false;
@@ -801,6 +816,38 @@ $("update-link").addEventListener("click", (event) => {
   if (window.runtime?.BrowserOpenURL) {
     event.preventDefault();
     window.runtime.BrowserOpenURL(event.currentTarget.href);
+  }
+});
+const updateDialog = $("update-dialog");
+const updateConfirm = $("update-confirm");
+const updateCancel = $("update-cancel");
+function openUpdateDialog() {
+  if (!availableUpdate) return;
+  $("update-dialog-title").textContent = `Update to PeerPort ${availableUpdate.version}`;
+  $("install-update-status").textContent = "";
+  $("install-update-error").textContent = "";
+  updateDialog.showModal();
+}
+$("install-update").addEventListener("click", openUpdateDialog);
+$("settings-install-update").addEventListener("click", openUpdateDialog);
+updateCancel.addEventListener("click", () => updateDialog.close());
+updateDialog.addEventListener("cancel", (event) => {
+  if (updateConfirm.disabled) event.preventDefault();
+});
+updateConfirm.addEventListener("click", async () => {
+  const update = availableUpdate;
+  const desktop = window.go?.main?.Desktop;
+  if (!update || !desktop?.InstallUpdate) return;
+  updateConfirm.disabled = updateCancel.disabled = true;
+  $("install-update-error").textContent = "";
+  $("install-update-status").textContent = "Downloading and verifying the update…";
+  try {
+    await desktop.InstallUpdate(update.version);
+    $("install-update-status").textContent = "Restarting PeerPort…";
+  } catch (error) {
+    $("install-update-status").textContent = "";
+    $("install-update-error").textContent = error?.message || String(error);
+    updateConfirm.disabled = updateCancel.disabled = false;
   }
 });
 $("update-dismiss").addEventListener("click", () => { $("update-banner").hidden = true; });

@@ -39,7 +39,7 @@ def build(go, python_zip, tor_bundle, output):
         with tor_bundle.open("rb") as source:
             if hashlib.file_digest(source, "sha256").hexdigest() != TOR_SHA256:
                 raise ValueError("The Tor expert bundle failed checksum verification.")
-        for name in ("windows.go", "desktop_windows.go", "PeerPort.ico", "go.mod", "go.sum"):
+        for name in ("windows.go", "desktop_windows.go", "update_windows.go", "PeerPort.ico", "go.mod", "go.sum"):
             shutil.copyfile(ROOT / "packaging" / name, temp / name)
         subprocess.run(
             (go, "run", "github.com/tc-hib/go-winres@v0.3.3", "make", "--arch", "amd64",

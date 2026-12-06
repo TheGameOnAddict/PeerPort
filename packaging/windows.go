@@ -19,6 +19,13 @@ import (
 var payload []byte
 
 func run(arguments []string) (int, error) {
+	if len(arguments) > 0 && arguments[0] == "--apply-update" {
+		if err := applyUpdate(arguments[1:]); err != nil {
+			showStartupError(err)
+			return 1, err
+		}
+		return 0, nil
+	}
 	bundle, err := zip.NewReader(bytes.NewReader(payload), int64(len(payload)))
 	if err != nil {
 		return 1, err

@@ -496,3 +496,5 @@ dialog::backdrop { background: #191b2e77; }
 .preference-row p { color: var(--muted); font-size: 12px; line-height: 1.45; }
 .preference-row .button { min-height: 32px; font-size: 12px; flex: none; }
 .preference-row .error { color: #a3364e; margin: 4px 0 0; }
+
+#update-dialog .dialog-body:has(#install-update-status:empty):has(#install-update-error:empty) { display: none; }

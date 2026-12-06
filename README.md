@@ -1,4 +1,4 @@
-# PeerPort 1.3.2
+# PeerPort 1.3.3
 
 PeerPort runs on the sender’s computer and serves selected files over direct HTTP or HTTPS. The recipient can use a browser, IDM’s **Add URL** dialog, or another download manager. A direct link supports parallel byte-range requests and resume while the link and original file remain available.
 
@@ -13,7 +13,7 @@ The source dashboard opens at `http://127.0.0.1:3000`. Download requests use TCP
 
 The **Quick guide** walks through sharing on the same network, sharing with a friend online, or sending an ordinary internet link. Shares shows who can use the selected address before you copy it. An internet address still needs a successful test from another network.
 
-PeerPort checks GitHub for a newer release at startup and offers a link to the release page when an update is available. Manage automatic checks or run one manually under **Settings → Application**.
+PeerPort checks GitHub for a newer release at startup. **Update now** downloads and verifies the appropriate Windows build, then restarts PeerPort. An update interrupts active transfers when the app closes. Manage automatic checks or run one manually under **Settings → Application**.
 
 ## Connections
 

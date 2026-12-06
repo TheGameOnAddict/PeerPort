@@ -39,8 +39,9 @@
       </header>
       <main>
         <aside class="network-banner update-banner" id="update-banner" hidden>
-          <div><h2 id="update-title" role="status"></h2><p>Choose the installer or portable download on GitHub.</p></div>
-          <a class="button secondary" id="update-link" target="_blank" rel="noopener noreferrer">View update</a>
+          <div><h2 id="update-title" role="status"></h2><p id="update-banner-detail">A newer version is ready to download.</p></div>
+          <button class="button primary" id="install-update" type="button" hidden>Update now</button>
+          <a class="button secondary" id="update-link" target="_blank" rel="noopener noreferrer">Release notes</a>
           <button class="icon-button" id="update-dismiss" aria-label="Dismiss update"><span data-icon="x"></span></button>
         </aside>
         <section class="page-intro">
@@ -358,7 +359,10 @@
             </div>
             <div class="preference-row">
               <div><h3>Check for updates</h3><p id="update-status" role="status">Check GitHub for the latest release.</p></div>
-              <button class="button secondary" id="check-update" type="button">Check now</button>
+              <div class="group-actions">
+                <button class="button secondary" id="check-update" type="button">Check now</button>
+                <button class="button primary" id="settings-install-update" type="button" hidden>Update now</button>
+              </div>
             </div>
             <div class="preference-row" id="tray-setting" hidden>
               <div><h3 id="close-to-tray-label">Close to tray</h3><p id="close-to-tray-help">Keep downloads running when you click ×. Hold Shift while clicking × to quit.</p><p id="tray-error" class="error" role="alert"></p></div>
@@ -441,5 +445,16 @@
     <div class="dialog-foot"><button class="button secondary" id="revoke-share"><span data-icon="stop"></span> Revoke link</button><button class="button secondary" id="toggle-share">Disable link</button><button class="button primary" id="copy-from-dialog"><span data-icon="copy"></span> Copy link</button></div>
   </dialog>
   <div id="toast" class="toast" role="status" hidden><span data-icon="check"></span><span id="toast-message"></span></div>
+  <dialog id="update-dialog" aria-labelledby="update-dialog-title">
+    <div class="dialog-head"><div><h2 id="update-dialog-title">Update PeerPort</h2><p>PeerPort will restart after downloading the update. Active transfers will stop.</p></div></div>
+    <div class="dialog-body">
+      <p id="install-update-status" class="field-help" role="status"></p>
+      <p class="error" id="install-update-error" role="alert"></p>
+    </div>
+    <div class="dialog-foot">
+      <button class="button secondary" type="button" id="update-cancel" autofocus>Cancel</button>
+      <button class="button primary" type="button" id="update-confirm">Update and restart</button>
+    </div>
+  </dialog>
 </body>
 </html>
