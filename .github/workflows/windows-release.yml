@@ -1,0 +1,106 @@
+name: Windows release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build and verify Windows x64
+    runs-on: windows-2025
+    permissions:
+      contents: read
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version: '1.26.11'
+          cache: false
+      - name: Build from source
+        shell: pwsh
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          if ($version -cnotmatch '^\d+\.\d+\.\d+$') { throw 'Invalid VERSION' }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne "v$version") {
+            throw 'The release tag must match VERSION'
+          }
+          New-Item -ItemType Directory dist | Out-Null
+          python packaging/build_windows.py --output "dist/PeerPort-$version.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          $tool = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
+          $compiler = Join-Path $env:RUNNER_TEMP 'inno'
+          Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe' -OutFile $tool
+          if ((Get-FileHash $tool -Algorithm SHA256).Hash -ine '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') {
+            throw 'Inno Setup failed checksum verification'
+          }
+          $process = Start-Process -FilePath $tool -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$compiler`"" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw 'Inno Setup installation failed' }
+          & (Join-Path $compiler 'ISCC.exe') "/DPeerPortVersion=$version" packaging/PeerPort.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Smoke test both downloads and write SHA-256 checksums
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          $portable = (Get-Item "dist/PeerPort-$version.exe").FullName
+          $installer = (Get-Item "dist/PeerPort-$version-Setup.exe").FullName
+          $installDir = Join-Path $env:RUNNER_TEMP 'peerport-install-test'
+          function Test-PeerPort([string]$Exe) {
+            $output = Join-Path $env:RUNNER_TEMP 'peerport-licenses.txt'
+            $process = Start-Process -FilePath $Exe -ArgumentList '--licenses' -RedirectStandardOutput $output -Wait -PassThru
+            if ($process.ExitCode -ne 0 -or -not (Select-String -Path $output -SimpleMatch 'PeerPort-LICENSE.txt' -Quiet)) {
+              throw 'PeerPort could not read its license bundle'
+            }
+          }
+          Test-PeerPort $portable
+          $setup = Start-Process -FilePath $installer -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$installDir`"" -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw 'Installer smoke test failed' }
+          Test-PeerPort (Join-Path $installDir 'PeerPort.exe')
+          $uninstall = Start-Process -FilePath (Join-Path $installDir 'unins000.exe') -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          if ($uninstall.ExitCode -ne 0 -or (Test-Path (Join-Path $installDir 'PeerPort.exe'))) { throw 'Uninstall smoke test failed' }
+          foreach ($exe in (Get-ChildItem dist -Filter '*.exe')) {
+            $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($exe.Name)" | Set-Content "dist/$($exe.Name).sha256" -Encoding ascii -NoNewline
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: peerport-windows-x64
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish tagged release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: peerport-windows-x64
+          path: dist
+      - name: Verify and publish
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          exe="PeerPort-$version.exe"
+          setup="PeerPort-$version-Setup.exe"
+          sha256sum --check "$exe.sha256" "$setup.sha256"
+          gh release create "$TAG" "$exe" "$exe.sha256" "$setup" "$setup.sha256" --verify-tag --title "PeerPort $version" --notes "Windows x64 installer and portable executable built by [GitHub Actions](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}). Each download has a corresponding SHA-256 checksum. The source is available in this release's source archives."

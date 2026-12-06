@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <meta name="peerport-key" content="__DASHBOARD_KEY__">
+  <title>PeerPort __PP_VERSION__ — Direct file sharing</title>
+  <link rel="icon" type="image/png" href="/icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/peer.js" defer></script>
+  <script src="/reverse.js" defer></script>
+  <script src="/groups.js" defer></script>
+  <script src="/friends.js" defer></script>
+  <script src="/one_time.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#shares"><span class="brand-icon" data-icon="brand"></span><span>PeerPort<small>Version __PP_VERSION__</small></span></a>
+      <nav aria-label="Workspace">
+        <p class="nav-heading">WORKSPACE</p>
+        <a href="#shares" data-page="shares"><span data-icon="folder"></span> Shares</a>
+        <a href="#peer" data-page="peer"><span data-icon="link"></span> Peer Transfer</a>
+        <a href="#friends" data-page="friends" title="Friends"><span data-icon="friend"></span> Friends <span id="friend-badge" class="nav-count" hidden></span></a>
+        <a href="#groups" data-page="groups" title="Peer Groups"><span data-icon="people"></span> Peer Groups</a>
+        <a href="#connections" data-page="connections"><span data-icon="connections"></span> Connections <span id="nav-count" class="nav-count">0</span></a>
+        <a href="#activity" data-page="activity"><span data-icon="activity"></span> Activity</a>
+        <a href="#settings" data-page="settings"><span data-icon="settings"></span> Settings</a>
+      </nav>
+      <div class="sidebar-footer"><span class="server-icon" data-icon="server"></span><div><strong id="sidebar-status">Server online</strong><small id="sidebar-port">Starting…</small></div><i class="status-dot"></i></div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Workspace</span><span data-icon="chevronRight"></span><strong id="crumb">Shares</strong></div>
+        <div class="top-actions"><button type="button" class="icon-button" id="minimize-tray" title="Minimize to tray" aria-label="Minimize to tray" hidden><span data-icon="tray"></span></button><button type="button" class="button guide-shortcut" id="quick-guide"><span data-icon="guide"></span> Quick guide</button>
+        <a class="mode" href="#settings"><span data-icon="connections"></span><span id="active-mode">Local network</span></a></div>
+      </header>
+      <main>
+        <aside class="network-banner update-banner" id="update-banner" hidden>
+          <div><h2 id="update-title" role="status"></h2><p>Choose the installer or portable download on GitHub.</p></div>
+          <a class="button secondary" id="update-link" target="_blank" rel="noopener noreferrer">View update</a>
+          <button class="icon-button" id="update-dismiss" aria-label="Dismiss update"><span data-icon="x"></span></button>
+        </aside>
+        <section class="page-intro">
+          <div><h1 id="page-title">Shares</h1><p id="page-description">Create links for files on this device and share them directly.</p></div>
+          <button class="button primary" id="new-share"><span data-icon="plus"></span> Share a file</button>
+          <div class="group-actions" id="friends-actions" hidden>
+            <button class="button secondary" id="friend-accept">Enter friend code</button>
+            <button class="button primary" id="friend-add"><span data-icon="plus"></span> Add friend</button>
+          </div>
+          <div class="group-actions" id="group-page-actions" hidden>
+            <button class="button secondary" id="group-join" type="button">Join group</button>
+            <button class="button primary" id="group-create" type="button"><span data-icon="plus"></span> Create group</button>
+          </div>
+        </section>
+        <aside id="welcome" class="welcome" hidden>
+          <span class="metric-icon violet" data-icon="guide"></span>
+          <div><h2>Share your first file</h2><p>On the same Wi-Fi? Choose a file and send its link. For someone farther away, the guide helps you choose a connection.</p></div>
+          <button class="button secondary" id="welcome-guide">Show me how</button><button class="icon-button" id="welcome-dismiss" aria-label="Dismiss getting started"><span data-icon="x"></span></button>
+        </aside>
+        <div class="metrics" id="metrics">
+          <article class="metric"><div class="metric-top"><span class="metric-icon violet" data-icon="folder"></span><span class="metric-label">Active shares</span></div><div class="metric-value" id="metric-shares">0</div><span class="metric-note">Files available to download</span></article>
+          <a class="metric metric-link" href="#connections"><div class="metric-top"><span class="metric-icon blue" data-icon="connections"></span><span class="metric-label">Live connections</span><span class="metric-arrow" data-icon="arrowUpRight"></span></div><div class="metric-value" id="metric-connections">0</div><span class="metric-note">Live downloads and peer uploads</span></a>
+          <article class="metric"><div class="metric-top"><span class="metric-icon green" data-icon="upload"></span><span class="metric-label">Upload speed</span></div><div class="metric-value" id="metric-speed">0 <small>B/s</small></div><span class="metric-note" id="metric-transfer">0 B sent this session</span><span class="sparkline" data-icon="sparkline"></span></article>
+        </div>
+        <section id="shares-panel" class="page-panel">
+          <div class="panel">
+            <div class="panel-heading"><div><h2>Shared files <span id="share-count" class="count">0</span></h2><p><span id="share-scope-summary">These links connect directly to your device.</span> <button class="inline-help" type="button" id="share-scope-guide" hidden>Share outside my network</button></p></div><label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Search files" aria-label="Search files"></label></div>
+            <p id="share-notice" class="address-help error" role="status"></p>
+            <div id="drop-zone" class="drop-zone" hidden><span data-icon="upload"></span><strong>Drop files here to share</strong></div>
+            <div class="table-wrap"><table><thead><tr><th scope="col">File name</th><th scope="col">Size</th><th scope="col">Status</th><th scope="col">Connections</th><th scope="col" class="actions-heading">Actions</th></tr></thead><tbody id="share-rows"></tbody></table></div>
+            <div class="table-footer" id="table-footer"></div>
+          </div>
+          <aside class="network-banner">
+            <span class="banner-icon" data-icon="link"></span>
+            <div><h2>Download address</h2><p id="share-address">Choose a reachable address for recipients on another network.</p></div>
+            <a class="button secondary" href="#settings">Connection settings <span data-icon="arrowRight"></span></a>
+          </aside>
+        </section>
+        <section id="peer-panel" class="page-panel" hidden>
+          <p class="repeat-transfer">Sharing with someone again? <a href="#friends">Save them in Friends</a> to skip exchanging codes each time.</p>
+          <section class="panel one-time-panel" id="peer-one-time">
+            <div class="one-time-tabs" role="group" aria-label="What do you want to do?">
+              <button class="button primary" id="one-send" type="button" aria-pressed="true">Send a file</button>
+              <button class="button secondary" id="one-receive" type="button" aria-pressed="false">Receive a file</button>
+            </div>
+            <div id="one-start" class="one-time-body">
+              <div id="one-file-field"><label for="one-share">File to send</label><select id="one-share"></select></div>
+              <div><label id="one-code-label" for="one-code">Receive link from the other person (optional)</label><textarea id="one-code" rows="2" spellcheck="false" placeholder="Paste a link or code"></textarea><p id="one-route-note" class="field-help"></p></div>
+              <div class="reverse-actions">
+                <button class="button primary" id="one-go" type="button"></button>
+                <a class="button secondary" id="one-reverse" href="#peer/reverse-receive" hidden>Create receive link instead</a>
+              </div>
+            </div>
+            <div id="one-live" class="one-time-body" hidden>
+              <p id="one-progress" class="field-help" role="status"></p>
+              <div id="one-invite-field" hidden><label for="one-invite">One-time invite</label><div class="input-row"><input id="one-invite" readonly><button class="button secondary" id="one-copy" type="button">Copy invite</button></div></div>
+              <button class="button primary" id="one-download" type="button" hidden></button>
+              <div class="reverse-actions"><button class="button secondary" id="one-close" type="button">Close one-time invite</button></div>
+            </div>
+            <p id="one-error" class="error" role="alert"></p>
+          </section>
+          <p class="one-time-options"><a id="one-back" href="#peer" hidden>Back to one-time transfer</a><a href="#peer/pair">Manual pairing codes</a><a href="#peer/reverse-receive">Receive link setup</a></p>
+          <div id="peer-ice-slot">
+          <div id="peer-ice-settings">
+          <div class="panel">
+            <div class="method-settings peer-settings">
+              <fieldset id="peer-route" class="network-options">
+                <legend>Direct download setup</legend>
+                <label><input name="ice-route" type="radio" value="auto" checked><span><strong>Automatic</strong><small>Try device addresses first. If pairing fails, offer a retry with STUN.</small></span></label>
+                <label><input name="ice-route" type="radio" value="off"><span><strong>Always skip STUN</strong><small>Use reachable device addresses only. Best for a LAN or reachable IPv6.</small></span></label>
+                <label><input name="ice-route" type="radio" value="first"><span><strong>Ask about STUN first</strong><small>Save a pairing attempt on networks where you already know you need STUN.</small></span></label>
+              </fieldset>
+              <p class="field-help">Pairing shares connection addresses with the peer and, in a group, its host. During a direct transfer the other device can see the address it connects to.</p>
+              <label for="peer-stun-address" id="peer-stun-label" hidden>STUN server</label>
+              <input id="peer-stun-address" type="text" value="stun:stun.l.google.com:19302, stun:stun.cloudflare.com:3478" hidden>
+            </div>
+          </div>
+          </div>
+          </div>
+          <div id="peer-pair-method">
+          <div class="peer-grid">
+            <div class="panel">
+              <div class="panel-heading"><div><h2>Send a file</h2><p>Choose a shared file, create an offer, and send it to the receiver.</p></div></div>
+              <div class="settings-form peer-fields">
+                <label for="peer-share">Shared file</label><select id="peer-share"><option value="">No files shared</option></select>
+                <button class="button primary" id="peer-offer">Create offer</button>
+                <div id="peer-sender-codes" hidden>
+                  <label for="peer-local-offer">Offer to send</label><textarea id="peer-local-offer" readonly rows="3" spellcheck="false"></textarea>
+                  <button class="button secondary" data-copy-code="peer-local-offer">Copy offer</button>
+                  <label for="peer-remote-answer">Answer from receiver</label><textarea id="peer-remote-answer" rows="3" spellcheck="false" placeholder="Paste the answer here"></textarea>
+                  <button class="button primary" id="peer-connect">Connect</button>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-heading"><div><h2>Receive a file</h2><p>Paste the sender’s offer and send your answer back.</p></div></div>
+              <div class="settings-form peer-fields">
+                <label for="peer-remote-offer">Offer from sender</label><textarea id="peer-remote-offer" rows="3" spellcheck="false" placeholder="Paste the offer here"></textarea>
+                <button class="button primary" id="peer-answer">Create answer</button>
+                <div id="peer-receiver-code" hidden>
+                  <label for="peer-local-answer">Answer to send</label><textarea id="peer-local-answer" readonly rows="3" spellcheck="false"></textarea>
+                  <button class="button secondary" data-copy-code="peer-local-answer">Copy answer</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+          <div id="peer-status-slot">
+          <div class="panel setup-panel" id="peer-shared-status">
+            <div class="peer-status">
+              <div><strong id="peer-progress-label" role="status">Ready to pair</strong><p class="peer-diagnostics" id="peer-diagnostics" hidden></p><progress id="peer-progress" aria-labelledby="peer-progress-label" value="0" max="1" hidden></progress></div>
+              <div class="ipv6-actions"><button class="button secondary" id="peer-retry" hidden>Retry pairing</button><button class="button secondary" id="peer-cancel" hidden>Cancel transfer</button></div>
+            </div>
+            <div class="peer-download-choices" id="peer-choices" hidden>
+              <div class="reverse-actions">
+                <button class="button primary" id="peer-manager" hidden>Use a download manager</button>
+                <button class="button secondary" id="peer-save" hidden>Choose where to save</button>
+              </div>
+              <div class="reverse-field" id="peer-manager-link" hidden>
+                <label for="peer-manager-url">Local download link</label>
+                <div class="input-row"><input id="peer-manager-url" readonly><button type="button" class="button secondary" id="peer-manager-copy">Copy link</button></div>
+                <p class="field-help">Paste this link into AB Download Manager or IDM on this device. Keep PeerPort open on both devices.</p>
+              </div>
+            </div>
+          </div>
+          </div>
+          <div id="peer-reverse-method" hidden>
+            <p class="method-note">The recipient can check their address under <a href="#settings">Connection settings</a>. For internet transfers, try automatic router access or IPv6 on their device.</p>
+          <div class="peer-grid reverse-grid">
+            <section class="panel" id="reverse-receive-panel">
+              <div class="panel-heading"><div><h2>Receive a file</h2><p>Create an invite using your reachable download address, then send it to the sender.</p></div><span class="metric-icon violet" data-icon="download"></span></div>
+              <div class="settings-form peer-fields">
+                <p class="field-help reverse-address" id="reverse-address"></p>
+                <div class="reverse-actions"><button class="button primary" id="reverse-invite" type="button">Create receive invite</button><button class="button secondary" id="reverse-cancel-receive" type="button" hidden>Cancel receive</button></div>
+                <div id="reverse-invite-field" class="reverse-field" hidden><label for="reverse-invite-url">Receive invite</label><div class="input-row"><input id="reverse-invite-url" readonly><button class="button secondary" id="reverse-copy" type="button">Copy invite</button></div></div>
+                <p id="reverse-receive-status" class="field-help" role="status"></p>
+                <div id="reverse-approval" hidden>
+                  <div id="reverse-save-path-field" class="reverse-field" hidden><label for="reverse-save-path">Save to file path</label><input id="reverse-save-path" placeholder="Enter an absolute path"></div>
+                  <button class="button primary" id="reverse-approve" type="button">Approve and save</button>
+                </div>
+                <progress id="reverse-receive-progress" aria-label="Receive progress" value="0" max="1" hidden></progress>
+                <p id="reverse-receive-error" class="error" role="alert"></p>
+              </div>
+            </section>
+            <section class="panel" id="reverse-send-panel">
+              <div class="panel-heading"><div><h2>Send a file</h2><p>Choose an enabled share, paste the recipient’s invite, and send the offer.</p></div><span class="metric-icon green" data-icon="upload"></span></div>
+              <form id="reverse-send-form" class="settings-form peer-fields">
+                <label for="reverse-share">Shared file</label><select id="reverse-share" required><option value="">No enabled shares</option></select>
+                <label for="reverse-remote-invite">Recipient’s invite</label><input id="reverse-remote-invite" type="url" placeholder="http://…/r/…" required>
+                <div class="reverse-actions"><button class="button primary" id="reverse-send" type="submit">Send offer</button><button class="button secondary" id="reverse-resume" type="button" hidden>Resume send</button><button class="button secondary" id="reverse-cancel-send" type="button" hidden>Cancel send</button></div>
+                <p id="reverse-send-status" class="field-help" role="status"></p>
+                <progress id="reverse-send-progress" aria-label="Send progress" value="0" max="1" hidden></progress>
+                <p id="reverse-send-error" class="error" role="alert"></p>
+              </form>
+            </section>
+          </div>
+          </div>
+        </section>
+        <section id="friends-panel" class="page-panel" hidden>
+          <p id="friend-error" class="error" role="alert"></p>
+          <div class="group-layout">
+            <aside class="panel group-rail"><div class="group-rail-heading"><h2>Your friends</h2><span class="count" id="friend-count">0</span></div><ul class="group-rail-list" id="friend-list"></ul></aside>
+            <div class="group-content">
+              <section class="panel group-empty" id="friend-empty"><span class="metric-icon violet" data-icon="friend"></span><h2>Connect with a friend</h2><p>Exchange a friend code once. When both apps are open, you can find each other here, offer files and send group invites.</p></section>
+              <div id="friend-detail" hidden>
+                <section class="panel group-hero"><div class="group-identity"><span id="friend-emblem" class="group-emblem"></span><div><h2 id="friend-name"></h2><p id="friend-status" role="status"></p><p id="friend-route-help" class="field-help" hidden></p></div></div>
+                  <div class="group-hero-foot group-actions"><button id="friend-code" class="button primary">Show friend code</button><button id="friend-invite" class="button secondary">Invite to group</button><button id="friend-method" class="button secondary">Transfer method</button><button id="friend-remove" class="button group-quiet">Remove friend</button></div></section>
+                <section class="panel" id="friend-inbox" hidden><div class="panel-heading"><h2>Group invites</h2></div><ul class="group-list" id="friend-offers"></ul></section>
+                <div id="friend-status-slot"></div>
+                <section class="panel"><div class="panel-heading"><div><h2>From your friend</h2><p>Choose a file to open a download link on this device.</p></div><span class="metric-icon violet" data-icon="download"></span></div><ul class="group-list" id="friend-files"></ul></section>
+                <section class="panel"><div class="panel-heading"><div><h2>Share with this friend</h2><p>Turn on the files they can download while you’re online.</p></div><span class="metric-icon green" data-icon="upload"></span></div><div class="group-access-members friend-shares" id="friend-shares"></div></section>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="groups-panel" class="page-panel" hidden>
+          <p class="error" id="group-error" role="alert"></p>
+          <div class="group-layout groups-workspace">
+            <aside class="panel group-rail" aria-labelledby="group-list-title">
+              <div class="group-rail-heading"><h2 id="group-list-title">Your groups</h2><span id="group-count" class="count">0</span></div>
+              <label class="search" id="group-search-wrap" hidden><span data-icon="search"></span><input id="group-search" type="search" placeholder="Find a group" aria-label="Find a group"></label>
+              <ul id="group-list" class="group-rail-list"></ul>
+              <p class="field-help group-search-empty" id="group-search-empty" hidden>No matching groups.</p>
+            </aside>
+            <div class="group-content">
+              <section class="panel group-empty" id="group-empty">
+                <span class="metric-icon violet" data-icon="people"></span>
+                <h2>No peer groups yet</h2>
+                <p>Create a group for your friends, or use an invite to join an existing group.</p>
+              </section>
+              <div id="group-detail" hidden>
+                <header class="panel group-overview" aria-labelledby="group-title">
+                  <div class="group-identity">
+                    <span class="group-emblem" id="group-emblem" aria-hidden="true"></span>
+                    <div><h2 id="group-title"></h2><p class="group-connection" id="group-status" role="status"></p></div>
+                  </div>
+                  <div class="group-views" role="group" aria-label="Group views">
+                    <button type="button" data-group-view="files" aria-controls="group-files-view" aria-pressed="true" id="group-files-view-button">Files</button>
+                    <button type="button" data-group-view="members" aria-controls="group-members-view" aria-pressed="false">Members <span id="group-online-count" class="count" aria-hidden="true"></span></button>
+                    <button type="button" data-group-view="invites" aria-controls="group-invites-panel" aria-pressed="false" id="group-invites-view-button">Invites</button>
+                    <button type="button" data-group-view="settings" aria-controls="group-settings-view" aria-pressed="false">Settings</button>
+                  </div>
+                </header>
+                <div id="group-transfer" class="panel group-transfer" hidden>
+                  <div class="group-transfer-caption" id="group-transfer-caption" hidden></div>
+                  <div id="group-status-slot"></div>
+                  <button id="group-dismiss-transfer" class="icon-button" type="button" title="Dismiss transfer status" aria-label="Dismiss transfer status" hidden><span data-icon="x"></span></button>
+                </div>
+                <div id="group-files-view" class="group-file-layout">
+                  <section class="panel">
+                    <div class="panel-heading"><div><h2>Your files</h2><p>Share with everyone using the switch, or choose people with the gear.</p></div><a class="button secondary group-manage-files" href="#shares">Manage files</a></div>
+                    <ul id="group-grants" class="group-list"></ul>
+                  </section>
+                  <section class="panel">
+                    <div class="panel-heading"><div><h2>Shared with you</h2><p>Files available to download from this group.</p></div></div>
+                    <ul id="group-files" class="group-list"></ul>
+                  </section>
+                </div>
+                <section class="panel" id="group-members-view" hidden>
+                  <div class="panel-heading"><div><h2>Members</h2><p id="group-member-count"></p></div></div>
+                  <ul id="group-members" class="group-list"></ul>
+                </section>
+                <section class="panel" id="group-invites-panel" hidden>
+                  <div class="panel-heading group-invite-heading"><h2>Invites</h2><div class="group-actions">
+                    <button class="button secondary" id="group-backup" type="button">Invite backup host</button>
+                    <button class="button primary" id="group-invite" type="button">Invite member</button>
+                  </div></div>
+                  <ul id="group-invites" class="group-list"></ul>
+                </section>
+                <section class="panel" id="group-settings-view" hidden>
+                  <div class="panel-heading"><div><h2>Group settings</h2><p id="group-identity"></p></div></div>
+                  <div class="group-settings-body">
+                    <div class="group-setting-row"><div><strong>Group connection</strong><p class="field-help" id="group-status-detail"></p><p id="group-route-fallback" class="field-help" hidden>Check the connection with your host, or <a href="#peer/pair">pair with codes</a> for this transfer.</p></div></div>
+                    <div class="group-setting-row"><div><strong>Primary host address</strong><p class="field-help" id="group-address"></p><p class="field-help" id="group-address-help"></p></div><button class="button secondary" id="group-primary-address" type="button">Change address</button></div>
+                    <div class="group-setting-row"><p id="group-transfer-policy"></p><button class="button secondary" id="group-setup" type="button">Transfer method</button></div>
+                    <div class="group-setting-row"><button class="button secondary group-quiet" id="group-leave" type="button">Leave group</button></div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+          <dialog id="group-setup-dialog" aria-labelledby="group-setup-title">
+            <form class="dialog-body" id="group-setup-form">
+              <h2 id="group-setup-title">Group transfer method</h2>
+              <p id="group-setup-scope" class="field-help"></p>
+              <fieldset class="network-options">
+                <legend>How should this device connect for transfers?</legend>
+                <label><input type="radio" name="group-stun" value="always" checked><span><strong>Use STUN first (recommended)</strong><small>Use the listed servers automatically when sending or receiving files on this connection.</small></span></label>
+                <label><input type="radio" name="group-stun" value="ask"><span><strong>Ask when needed</strong><small>Try device addresses first. Ask before contacting a STUN server on a retry or when a peer requests it.</small></span></label>
+                <label><input type="radio" name="group-stun" value="off"><span><strong>Never use STUN</strong><small>Use device addresses only, including when a peer requests STUN.</small></span></label>
+              </fieldset>
+              <div id="group-setup-providers">
+                <label for="group-setup-servers">STUN servers for this group</label>
+                <input id="group-setup-servers" type="text" spellcheck="false" autocomplete="off" aria-describedby="group-setup-privacy">
+                <p class="field-help" id="group-setup-privacy">These servers can see and log your public IP, port and request time. The file, its name and your invite never go to them. Files travel directly between members.</p>
+              </div>
+              <p class="error" role="alert" id="group-setup-error"></p>
+              <div class="reverse-actions"><button class="button secondary" type="button" id="group-setup-back">Cancel</button><button class="button primary" id="group-setup-confirm" type="submit">Save method</button></div>
+            </form>
+          </dialog>
+          <dialog id="group-access-dialog" aria-labelledby="group-access-title">
+            <div class="dialog-body group-access-body">
+              <h2 id="group-access-title">File access</h2>
+              <p class="group-access-file" id="group-access-file"></p>
+              <p class="field-help" id="group-access-help"></p>
+              <div id="group-access-members" class="group-access-members"></div>
+              <p class="error" id="group-access-error" role="alert"></p>
+              <div class="group-actions"><button class="button primary" id="group-access-close" type="button">Done</button></div>
+            </div>
+          </dialog>
+            <dialog id="group-dialog" aria-labelledby="group-dialog-title">
+              <form id="group-form" class="dialog-body">
+                <h2 id="group-dialog-title"></h2>
+                <div id="group-friend-picker" hidden><strong>Send to a saved friend</strong><div id="group-friend-choices" class="friend-choices"></div><p class="field-help">Or create a code to send privately.</p></div>
+                <div class="reverse-field" id="group-name-field" hidden><label for="group-name">Group name</label><input id="group-name" maxlength="60"></div>
+                <div class="reverse-field" id="group-display-field" hidden><label for="group-display" id="group-display-label">Display name</label><input id="group-display" maxlength="60"></div>
+                <fieldset id="group-route-field" class="network-options" hidden>
+                  <legend>Group connection</legend>
+                  <label><input type="radio" name="group-route" value="tor" checked><span><strong>Connect through Tor</strong><small>Works across networks without a forwarded port. Both members use PeerPort.</small></span></label>
+                  <label><input type="radio" name="group-route" value="address"><span><strong>Use a reachable address</strong><small>For a shared LAN, reachable IPv6, or an existing forwarded port.</small></span></label>
+                </fieldset>
+                <div class="reverse-field" id="group-host-field" hidden>
+                  <label for="group-host">Primary host address</label><input id="group-host" type="url">
+                  <div id="group-backup-field"><label for="group-backup-host">Backup host address (optional)</label><input id="group-backup-host" type="url"></div>
+                  <p class="field-help" id="group-host-help"></p>
+                  <a class="group-settings-link" id="group-connect-settings" href="#settings">Open connection settings</a>
+                </div>
+                <div class="reverse-field" id="group-code-field" hidden><label for="group-code">Group invite</label><textarea id="group-code" rows="4" spellcheck="false"></textarea><p class="field-help" id="group-code-help"></p></div>
+                <div class="network-disclosure" id="group-disclosure" hidden>
+                  <strong>Before you connect</strong>
+                  <p id="group-route-notice"></p><p id="group-metadata-notice">Group hosts receive display names, presence, shared file names and sizes, access lists, and pairing addresses. Hosts can keep this information. File contents travel directly between the two peers.</p>
+                </div>
+                <p class="field-help" role="status" id="group-working"></p>
+                <p class="error" id="group-dialog-error" role="alert"></p>
+                <div class="reverse-actions"><button class="button secondary" id="group-dialog-close" type="button">Close</button><button class="button primary" id="group-dialog-submit" type="submit"></button></div>
+              </form>
+            </dialog>
+        </section>
+        <section id="connections-panel" class="page-panel" hidden>
+          <div class="panel"><div class="panel-heading"><div><h2>Live connections <span id="connection-count" class="count">0</span></h2><p>Each row represents a direct download request or a peer upload.</p></div></div>
+            <div class="table-wrap"><table><thead><tr><th scope="col">Client / file</th><th scope="col">Range / route</th><th scope="col">Sent</th><th scope="col">Connected</th><th scope="col" class="actions-heading">Actions</th></tr></thead><tbody id="connection-rows"></tbody></table></div>
+          </div>
+        </section>
+        <section id="activity-panel" class="page-panel" hidden>
+          <div class="panel"><div class="panel-heading"><div><h2>Recent activity</h2><p>Link changes and completed, interrupted, or terminated requests.</p></div></div>
+            <div class="table-wrap"><table><thead><tr><th scope="col">Event</th><th scope="col">File name</th><th scope="col">Bytes sent</th><th scope="col">Time</th></tr></thead><tbody id="activity-rows"></tbody></table></div>
+          </div>
+        </section>
+        <section id="settings-panel" class="page-panel" hidden>
+          <section class="panel">
+            <div class="panel-heading"><div><h2>App updates</h2><p>The update check contacts GitHub when PeerPort opens.</p></div></div>
+            <div class="settings-form update-settings">
+              <label><input class="switch" type="checkbox" role="switch" id="auto-updates" checked> Check for updates on startup</label>
+              <button class="button secondary" id="check-update">Check now</button>
+              <p class="field-help" id="update-status" role="status"></p>
+            </div>
+          </section>
+          <div class="panel address-summary">
+            <div class="panel-heading"><div><h2>Download address <span class="count" id="address-mode">Local network</span></h2><p id="active-address">Connecting…</p></div>
+              <div class="address-actions"><button class="button secondary" id="local-use" type="button" disabled>Use local address</button><button class="button primary" id="test-link" type="button" disabled><span data-icon="copy"></span> Copy test link</button></div>
+            </div>
+            <div class="address-help"><p>Open the small test link on a phone with Wi‑Fi off to check internet access. Copy fresh share links after changing the address.</p><p id="address-notice" class="error" role="status"></p><p id="local-error" class="error" role="alert"></p></div>
+          </div>
+          <div class="access-grid">
+            <section class="panel access-card" aria-labelledby="automatic-title">
+              <div class="panel-heading"><div><h2 id="automatic-title">Automatic router access</h2><p>Ask your router for a temporary port. PeerPort tries UPnP, PCP, and NAT-PMP.</p></div><span class="metric-icon violet" data-icon="connections"></span></div>
+              <div class="settings-form router-form"><button class="button primary" id="router-toggle" disabled>Enable automatic access</button><p id="router-status" role="status"></p><p id="router-error" class="error" role="alert"></p>
+                <details id="router-checks" hidden><summary>Router checks</summary><ul id="router-attempts"></ul></details>
+              </div>
+            </section>
+            <section class="panel access-card" aria-labelledby="ipv6-title">
+              <div class="panel-heading"><div><h2 id="ipv6-title">Direct IPv6</h2><p>Test IPv6 first. PeerPort checks its listener and tries a temporary IPv6 firewall rule on compatible routers.</p></div><span class="metric-icon blue" data-icon="link"></span></div>
+              <div class="settings-form router-form">
+                <div class="ipv6-actions"><button class="button primary" id="ipv6-test" disabled>Copy IPv6 test link</button><button class="button secondary" id="ipv6-use" disabled>Use IPv6 address</button><button class="button secondary" id="ipv6-stop" hidden>Stop IPv6 test</button></div>
+                <p id="ipv6-status" role="status"></p><p id="ipv6-error" class="error" role="alert"></p>
+              </div>
+            </section>
+            <section class="panel access-card" aria-labelledby="public-title">
+              <div class="panel-heading"><div><h2 id="public-title">Already port forwarded?</h2><p id="forward-target">Forward TCP to this computer. PeerPort can look up and set the public IPv4 for your links.</p></div><span class="metric-icon green" data-icon="upload"></span></div>
+              <form id="public-form" class="settings-form">
+                <label for="public-port">External TCP port</label><div class="input-row"><input id="public-port" type="number" min="1" max="65535" required placeholder="8765"><button class="button secondary" id="public-use" type="submit" disabled>Detect &amp; use IPv4</button></div>
+                <p class="field-help">Detect contacts api.ipify.org over HTTPS. The provider sees your public IPv4 and request time. Regular downloads use the saved address directly.</p><p id="public-error" class="error" role="alert"></p>
+              </form>
+            </section>
+          </div>
+          <details class="panel setup-panel advanced-access">
+            <summary>Custom address and private networks</summary>
+            <form id="settings-form" class="settings-form"><label for="base-address">Link base address</label><input id="base-address" type="url" required placeholder="http://192.168.1.8:8765"><p class="field-help">Enter a reachable address for your router, VPN, or custom hostname.</p><p id="settings-error" class="error" role="alert"></p><button class="button secondary" id="save-address" type="submit">Save address</button></form>
+            <div class="settings-form router-form"><button class="button secondary" id="tailscale-use" disabled>Use Tailscale address</button><p id="tailscale-status" role="status">Both devices need Tailscale and access to the sender’s device.</p><p id="tailscale-error" class="error" role="alert"></p></div>
+          </details>
+        </section>
+      </main>
+    </div>
+  </div>
+  <dialog id="peer-stun-notice" aria-labelledby="peer-stun-title" aria-describedby="peer-stun-description">
+    <div class="dialog-head"><div><h2 id="peer-stun-title">Use STUN to connect?</h2><p id="peer-stun-description">STUN helps PeerPort find a direct route when a device is behind a router.</p></div></div>
+    <div class="dialog-body">
+      <p>A STUN provider sees your public IP address and the network port used for pairing. It can log your address, port and request time under its own retention policy. File contents, names, links and invites stay off STUN.</p>
+      <p id="peer-stun-destinations" class="network-destinations"></p>
+      <p class="field-help">Files travel directly between the paired devices. You can also try this pairing using local addresses only.</p>
+    </div>
+    <div class="dialog-foot stun-notice-actions">
+      <button class="button secondary" value="cancel" type="button" autofocus>Cancel</button>
+      <button class="button secondary" value="without" type="button">Pair without STUN</button>
+      <button class="button primary" value="with" type="button">Continue with STUN</button>
+    </div>
+  </dialog>
+  <dialog id="friend-task" aria-labelledby="friend-task-title"><div class="dialog-head"><h2 id="friend-task-title"></h2><button class="icon-button" data-close aria-label="Close"><span data-icon="x"></span></button></div><div class="dialog-body" id="friend-task-body"></div></dialog>
+  <dialog id="guide-dialog" aria-labelledby="guide-title"><div class="dialog-head"><div><span class="metric-icon violet" data-icon="guide"></span><h2 id="guide-title">Quick guide</h2><p>Who are you sharing with?</p></div><button class="icon-button" data-close aria-label="Close guide"><span data-icon="x"></span></button></div>
+    <div class="dialog-body"><fieldset class="guide-options"><legend class="sr-only">Choose a sharing situation</legend>
+      <label><input type="radio" name="guide-path" value="local" checked> On my Wi-Fi or wired network</label>
+      <label><input type="radio" name="guide-path" value="friend"> A friend online who has PeerPort</label>
+      <label><input type="radio" name="guide-path" value="link"> Someone online who just wants a link</label>
+    </fieldset><ol id="guide-steps" class="guide-steps"></ol><p id="guide-hint" class="field-help"></p></div>
+    <div class="dialog-foot"><button class="button secondary" data-close>Done</button><button class="button primary" id="guide-go"></button></div>
+  </dialog>
+  <dialog id="share-dialog">
+    <form id="share-form">
+      <div class="dialog-head"><div><span class="metric-icon violet" data-icon="folder"></span><h2>Share a file</h2><p>Choose a file on the computer running PeerPort.</p></div><button type="button" class="icon-button" data-close aria-label="Close"><span data-icon="x"></span></button></div>
+      <div class="dialog-body">
+        <label for="file-path">File path</label><div class="input-row"><input id="file-path" placeholder="Enter a path or browse below" required><button class="button secondary" id="browse-toggle" type="button">Browse</button></div>
+        <div id="browser" class="browser" hidden><div class="folder-bar"><button type="button" class="icon-button" id="folder-up" aria-label="Parent folder"><span data-icon="arrowUp"></span></button><button type="button" class="icon-button" id="folder-home" aria-label="Home folder"><span data-icon="home"></span></button><span id="folder-path"></span></div><div id="file-list" class="file-list"></div></div>
+        <p id="share-error" class="error" role="alert"></p>
+      </div>
+      <div class="dialog-foot"><button class="button secondary" type="button" data-close>Cancel</button><button class="button primary" type="submit"><span data-icon="link"></span> Create link</button></div>
+    </form>
+  </dialog>
+  <dialog id="link-dialog">
+    <div class="dialog-head"><div><span class="metric-icon violet" data-icon="link"></span><h2>Download link</h2><p id="link-name"></p></div><button class="icon-button" data-close aria-label="Close"><span data-icon="x"></span></button></div>
+    <div class="dialog-body"><label for="share-url">Direct URL</label><input id="share-url" readonly><div class="scope-box" id="link-scope"><strong id="scope-title"></strong><p id="scope-detail"></p><button class="text-button" id="scope-guide">Share outside my network</button></div><p id="link-copy-status" role="status" class="field-help"></p><p class="field-help" id="link-access">Send this link to the recipient or paste it into a download manager.</p></div>
+    <div class="dialog-foot"><button class="button secondary" id="revoke-share"><span data-icon="stop"></span> Revoke link</button><button class="button secondary" id="toggle-share">Disable link</button><button class="button primary" id="copy-from-dialog"><span data-icon="copy"></span> Copy link</button></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden><span data-icon="check"></span><span id="toast-message"></span></div>
+</body>
+</html>
